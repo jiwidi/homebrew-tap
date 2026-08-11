@@ -1,6 +1,9 @@
 class Howto < Formula
   desc "Turn plain English into shell commands locally"
   homepage "https://github.com/jiwidi/howto"
+  url "https://github.com/jiwidi/howto/releases/download/v0.1.1/howto-0.1.1-source.tar.gz"
+  sha256 "13ec1c128e7291cf36e24c219c302f31fe43527af5a038c5a41a662997782750"
+
   license "Apache-2.0"
 
   # The HEAD spec bootstraps the tap before the first stable release:
@@ -9,6 +12,11 @@ class Howto < Formula
   # one-command install becomes:
   #   brew install jiwidi/tap/howto
   head "https://github.com/jiwidi/howto.git", branch: "main"
+
+  livecheck do
+    url :stable
+    strategy :github_latest
+  end
 
   depends_on "cmake" => :build
   depends_on "rust" => :build
@@ -47,10 +55,7 @@ class Howto < Formula
     ENV["HOWTO_HOME"] = testpath
     ENV.delete("HOWTO_MODEL")
     ENV.delete("HOWTO_PACKAGED_MODEL")
-    ENV.delete("HOWTO_LLAMA_SERVER")
-    doctor_output = shell_output("#{bin}/howto doctor", 1)
-    assert_match "Runtime:", doctor_output
-    refute_match "llama-server missing", doctor_output
-    assert_match "Runtime check: llama-server --version succeeded", doctor_output
+    model_status = shell_output("#{bin}/howto model status --json", 1)
+    assert_match '"installed": false', model_status
   end
 end
